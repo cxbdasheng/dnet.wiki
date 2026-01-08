@@ -9,3 +9,6 @@
 | `-skipVerify` | 跳过 HTTPS 证书验证 | `-skipVerify`             |
 | `-dns` | 自定义 DNS 服务器 | `-dns 8.8.8.8`            |
 | `-resetPassword` | 重置密码 | `-resetPassword newpass`  |
+
+
+## Webhook 通知
