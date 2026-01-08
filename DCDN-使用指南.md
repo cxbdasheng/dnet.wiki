@@ -15,7 +15,21 @@ graph LR
     D --> E[域名访问测试]
 ```
 
+## 详细图文教程
+
+如果你是第一次使用，建议先查看对应云厂商的详细图文教程：
+
+| 云厂商 | 产品 | 教程链接 |
+|--------|------|---------|
+| 阿里云 | CDN / DCDN | [查看教程](https://aio.it927.com/remote/ipv6-ipv4/) |
+| 阿里云 | ESA | [查看教程](https://aio.it927.com/remote/esa/) |
+| 百度云 | CDN / DRCDN | [查看教程](https://aio.it927.com/remote/ipv6-ipv4/) |
+| 腾讯云 | CDN / EdgeOne | 待补充 |
+
+> 💡 **提示**：图文教程包含详细的截图和步骤说明，适合初次接触 CDN 配置的用户。
+
 ---
+
 ## 云厂商创建站点
 ### 阿里云
 #### CDN
@@ -67,16 +81,6 @@ graph LR
 4. 验证完，进入下一步 [D-NET DCDN 配置](#d-net-dcdn-配置)。
 
 > **注意**：腾讯云 CDN 使用协议跟随（AUTO）时，不允许自定义端口号，系统将使用默认端口（HTTP: 80，HTTPS: 443）。
-
-## D-NET DCDN 配置
-### 基本配置
-1. 访问 D-NET 管理界面，进入 **DCDN 配置** 页面；
-2. 填写以下信息：
-   - **域名**：需要加速的完整域名（如 cdn.example.com）
-   - **CDN 服务商**：选择阿里云、百度智能云或腾讯云
-   - **AccessKey ID / SecretId**：云厂商的访问密钥 ID
-   - **AccessKey Secret / SecretKey**：云厂商的访问密钥
-   - **类型**：根据云厂商选择对应的 CDN 类型（CDN/DCDN/ESA/EdgeOne/DRCDN）
 
 ## D-NET DCDN 配置
 ### 基本配置
