@@ -24,7 +24,7 @@ graph LR
 | 阿里云 | CDN / DCDN | [查看教程](https://aio.it927.com/remote/ipv6-ipv4/) |
 | 阿里云 | ESA | [查看教程](https://aio.it927.com/remote/esa/) |
 | 百度云 | CDN / DRCDN | [查看教程](https://aio.it927.com/remote/ipv6-ipv4/) |
-| 腾讯云 | CDN / EdgeOne | 待补充 |
+| 腾讯云 | CDN / EdgeOne | [查看教程](https://aio.it927.com/synology/remote-access/#ipv6-cdn) |
 
 > 💡 **提示**：图文教程包含详细的截图和步骤说明，适合初次接触 CDN 配置的用户。
 
