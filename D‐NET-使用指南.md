@@ -5,7 +5,8 @@
 | `-f`              | 同步间隔时间（秒）     | `-f 600`                  |
 | `-u`              | 升级当前 D-NET 版本 | `-u`                      |
 | `-v`              | 查看当前 D-NET 版本 | `-v`                      |
-| `-dcdnCacheTimes` | 间隔 N 次与服务商比对  | `-dcdnCacheTimes 10`      |
+| `-dcdnCacheTimes` | 每隔 N 次强制同步一次 CDN 记录 | `-dcdnCacheTimes 10`      |
+| `-ddnsCacheTimes` | 每隔 N 次强制同步一次 DNS 记录 | `-ddnsCacheTimes 10`      |
 | `-c`              | 自定义配置文件路径     | `-c /path/to/config.yaml` |
 | `-noweb`          | 不启动 Web 服务    | `-noweb`                  |
 | `-skipVerify`     | 跳过 HTTPS 证书验证 | `-skipVerify`             |
