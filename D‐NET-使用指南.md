@@ -1,29 +1,181 @@
+## 安装部署
+
+### 方式一：二进制文件（推荐）
+
+从 [Releases](https://github.com/cxbdasheng/dnet/releases) 页面下载对应系统和架构的版本并解压。
+
+**安装为系统服务：**
+
+```bash
+# macOS / Linux
+sudo ./dnet -s install
+
+# Windows（管理员权限运行）
+.\dnet.exe -s install
+```
+
+安装后 D-NET 会作为系统服务在后台运行，开机自动启动。浏览器访问 `http://localhost:9877` 进行配置。
+
+**安装时指定参数：**
+
+```bash
+# 自定义同步间隔为 2 分钟，使用自定义配置路径
+sudo ./dnet -s install -f 120 -c /opt/dnet/config.yaml
+
+# 自定义监听端口
+sudo ./dnet -s install -l :8080
+```
+
+---
+
+### 方式二：Docker
+
+**Linux（推荐 Host 模式）：**
+
+```bash
+docker run -d --name dnet \
+  --net=host \
+  -v /opt/dnet:/root \
+  --restart=always \
+  cxbdasheng/dnet:latest
+```
+
+**macOS / Windows（端口映射）：**
+
+```bash
+docker run -d --name dnet \
+  -p 9877:9877 \
+  -v /opt/dnet:/root \
+  --restart=always \
+  cxbdasheng/dnet:latest
+```
+
+> **注意：** Host 网络模式仅 Linux 支持，可读取宿主机网卡的 IPv6 地址。端口映射模式下网卡获取 IPv6 不可用，请改用 URL 获取。
+
+**传入启动参数：**
+
+```bash
+docker run -d --name dnet \
+  --net=host \
+  -v /opt/dnet:/root \
+  --restart=always \
+  cxbdasheng/dnet:latest \
+  -f 120 -ddnsCacheTimes 10
+```
+
+---
+
+### 方式三：从源码构建
+
+```bash
+make build                              # 构建当前平台
+goreleaser build --snapshot --clean     # 构建所有平台
+go run main.go                          # 直接运行（不安装服务）
+```
+
+---
+
+## 服务管理
+
+| 操作 | macOS / Linux | Windows（管理员） |
+|------|--------------|----------------|
+| 安装服务 | `sudo ./dnet -s install` | `.\dnet.exe -s install` |
+| 卸载服务 | `sudo ./dnet -s uninstall` | `.\dnet.exe -s uninstall` |
+| 启动服务 | `sudo ./dnet -s start` | `.\dnet.exe -s start` |
+| 停止服务 | `sudo ./dnet -s stop` | `.\dnet.exe -s stop` |
+| 重启服务 | `sudo ./dnet -s restart` | `.\dnet.exe -s restart` |
+
+**Docker 常用命令：**
+
+```bash
+# 查看运行日志
+docker logs -f dnet
+
+# 重启容器
+docker restart dnet
+
+# 停止并删除容器
+docker stop dnet && docker rm dnet
+```
+
+---
+
 ## 命令参数
-| 参数                | 说明            | 示例                        |
-|-------------------|---------------|---------------------------|
-| `-l`              | 监听地址          | `-l :9877`                |
-| `-f`              | 同步间隔时间（秒）     | `-f 600`                  |
-| `-u`              | 升级当前 D-NET 版本 | `-u`                      |
-| `-v`              | 查看当前 D-NET 版本 | `-v`                      |
-| `-dcdnCacheTimes` | 每隔 N 次强制同步一次 CDN 记录 | `-dcdnCacheTimes 10`      |
-| `-ddnsCacheTimes` | 每隔 N 次强制同步一次 DNS 记录 | `-ddnsCacheTimes 10`      |
-| `-c`              | 自定义配置文件路径     | `-c /path/to/config.yaml` |
-| `-noweb`          | 不启动 Web 服务    | `-noweb`                  |
-| `-skipVerify`     | 跳过 HTTPS 证书验证 | `-skipVerify`             |
-| `-dns`            | 自定义 DNS 服务器   | `-dns 8.8.8.8`            |
-| `-resetPassword`  | 重置密码          | `-resetPassword newpass`  |
+
+| 参数 | 说明 | 示例 |
+|------|------|------|
+| `-l` | Web 界面监听地址，默认 `:9877` | `-l :8080` |
+| `-f` | IP 检测与同步间隔（秒），默认 `600` | `-f 120` |
+| `-c` | 自定义配置文件路径 | `-c /opt/dnet/config.yaml` |
+| `-dcdnCacheTimes` | IP 不变时每隔 N 次强制同步一次 CDN，默认 `5` | `-dcdnCacheTimes 10` |
+| `-ddnsCacheTimes` | IP 不变时每隔 N 次强制同步一次 DNS，默认 `5` | `-ddnsCacheTimes 10` |
+| `-noweb` | 不启动 Web 界面，适合纯命令行环境 | `-noweb` |
+| `-dns` | 自定义 DNS 服务器，用于解析云厂商 API 域名 | `-dns 8.8.8.8` |
+| `-skipVerify` | 跳过 HTTPS 证书验证 | `-skipVerify` |
+| `-resetPassword` | 重置 Web 界面登录密码 | `-resetPassword newpass` |
+| `-u` | 升级 D-NET 到最新版本 | `-u` |
+| `-v` | 查看当前版本号 | `-v` |
+
+---
+
+## 升级
+
+**二进制方式：**
+
+```bash
+sudo ./dnet -u
+```
+
+**Docker 方式：**
+
+```bash
+docker pull cxbdasheng/dnet:latest
+docker stop dnet && docker rm dnet
+# 重新执行 docker run 命令
+```
+
+---
 
 ## Webhook 通知
-支持 Webhook, 更新成功或不成功时, 会回调填写的 URL，支持的变量：
 
-|  变量名   | 说明  | 举例值       |
-|  ----  |----|-----------|
-| #{serviceType}  | 服务类型 | DCDN、DDNS |
-| #{serviceName}  | 服务名称 |      www.example.com     |
-| #{serviceStatus}  | 更新结果 |     未改变、失败、成功      |
+IP 变化更新成功，或连续多次更新失败时，D-NET 会向配置的 URL 发送通知。
 
-### 请求方式
+**支持的变量：**
 
-- 如果 RequestBody 为空，则发送 GET 请求
-- 如果 RequestBody 不为空，则发送 POST 请求
+| 变量 | 说明 | 示例值 |
+|------|------|--------|
+| `#{serviceType}` | 服务类型 | `DCDN`、`DDNS` |
+| `#{serviceName}` | 服务名称（域名） | `ddns.example.com` |
+| `#{serviceStatus}` | 更新结果 | `成功`、`失败`、`未改变` |
 
+**请求方式：**
+- RequestBody 为空 → 发送 **GET** 请求
+- RequestBody 不为空 → 发送 **POST** 请求
+
+### 配置示例
+
+**Server 酱（GET）：**
+```
+https://sctapi.ftqq.com/[SendKey].send?title=D-NET通知&desp=#{serviceName} - #{serviceStatus}
+```
+
+**钉钉机器人（POST）：**
+```json
+{
+  "msgtype": "markdown",
+  "markdown": {
+    "title": "D-NET 通知",
+    "text": "**#{serviceType}** | #{serviceName}\n状态：#{serviceStatus}"
+  }
+}
+```
+
+**企业微信机器人（POST）：**
+```json
+{
+  "msgtype": "markdown",
+  "markdown": {
+    "content": "**D-NET 通知**\n类型：#{serviceType}\n服务：#{serviceName}\n状态：#{serviceStatus}"
+  }
+}
+```
