@@ -158,28 +158,16 @@ IP 变化更新成功，或连续多次更新失败时，D-NET 会向配置的 U
 
 ### 配置示例
 
-**Server 酱（GET）：**
-```
-https://sctapi.ftqq.com/[SendKey].send?title=D-NET通知&desp=#{serviceName} - #{serviceStatus}
-```
+**钉钉机器人示例（POST 请求）：**
 
-**钉钉机器人（POST）：**
 ```json
 {
   "msgtype": "markdown",
   "markdown": {
-    "title": "D-NET 通知",
-    "text": "**#{serviceType}** | #{serviceName}\n状态：#{serviceStatus}"
+    "title": "D-NET 同步通知",
+    "text": "#### D-NET 同步通知 \n - 服务类型：#{serviceType} \n - 服务名称：#{serviceName} \n - 更新结果：#{serviceStatus} \n - 变更明细：#{changeDetail} \n - 主机名称：#{hostname} \n - 通知时间：#{datetime} \n"
   }
 }
 ```
 
-**企业微信机器人（POST）：**
-```json
-{
-  "msgtype": "markdown",
-  "markdown": {
-    "content": "**D-NET 通知**\n类型：#{serviceType}\n服务：#{serviceName}\n状态：#{serviceStatus}"
-  }
-}
-```
+> 详细 Webhook 配置参考 [WebHook 配置指南](WebHook-配置指南)。
