@@ -157,8 +157,15 @@ IP 变化更新成功，或连续多次更新失败时，D-NET 会向配置的 U
 - RequestBody 不为空 → 发送 **POST** 请求
 
 ### 配置示例
+#### 钉钉机器人
 
-**钉钉机器人示例（POST 请求）：**
+**接入步骤：**
+
+1. 钉钉群设置 → 智能群助手 → 添加机器人 → 自定义；
+2. 安全设置勾选 **自定义关键词**，关键词需包含在 RequestBody 中，如 `D-NET`；
+3. 复制钉钉提供的 Webhook 地址，填入 D-NET 的 URL 字段。
+
+**RequestBody：**
 
 ```json
 {
@@ -170,4 +177,36 @@ IP 变化更新成功，或连续多次更新失败时，D-NET 会向配置的 U
 }
 ```
 
+#### 飞书
+
+**接入步骤：**
+
+1. 飞书电脑端 → 群设置 → 添加机器人 → 自定义机器人；
+2. 安全设置只勾选 **自定义关键词**，关键字需包含在 RequestBody 的 content 中，如 `D-NET`；
+3. 复制飞书提供的 Webhook 地址，填入 D-NET 的 URL 字段。
+
+**RequestBody：**
+
+```json
+{
+  "msg_type": "post",
+  "content": {
+    "post": {
+      "zh_cn": {
+        "title": "D-NET 同步通知",
+        "content": [
+          [{"tag": "text", "text": "服务类型：#{serviceType}"}],
+          [{"tag": "text", "text": "服务名称：#{serviceName}"}],
+          [{"tag": "text", "text": "更新结果：#{serviceStatus}"}],
+          [{"tag": "text", "text": "变更明细：#{changeDetail}"}],
+          [{"tag": "text", "text": "主机名称：#{hostname}"}],
+          [{"tag": "text", "text": "通知时间：#{datetime}"}]
+        ]
+      }
+    }
+  }
+}
+```
 > 详细 Webhook 配置参考 [WebHook 配置指南](WebHook-配置指南)。
+
+---
