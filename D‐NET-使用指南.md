@@ -102,19 +102,19 @@ docker stop dnet && docker rm dnet
 
 ## 命令参数
 
-| 参数 | 说明 | 示例 |
-|------|------|------|
-| `-l` | Web 界面监听地址，默认 `:9877` | `-l :8080` |
-| `-f` | IP 检测与同步间隔（秒），默认 `600` | `-f 120` |
-| `-c` | 自定义配置文件路径 | `-c /opt/dnet/config.yaml` |
+| 参数 | 说明                            | 示例 |
+|------|-------------------------------|------|
+| `-l` | Web 界面监听地址，默认 `:9877`         | `-l :8080` |
+| `-f` | IP 检测与同步间隔（秒），默认 `300`        | `-f 120` |
+| `-c` | 自定义配置文件路径                     | `-c /opt/dnet/config.yaml` |
 | `-dcdnCacheTimes` | IP 不变时每隔 N 次强制同步一次 CDN，默认 `5` | `-dcdnCacheTimes 10` |
 | `-ddnsCacheTimes` | IP 不变时每隔 N 次强制同步一次 DNS，默认 `5` | `-ddnsCacheTimes 10` |
-| `-noweb` | 不启动 Web 界面，适合纯命令行环境 | `-noweb` |
-| `-dns` | 自定义 DNS 服务器，用于解析云厂商 API 域名 | `-dns 8.8.8.8` |
-| `-skipVerify` | 跳过 HTTPS 证书验证 | `-skipVerify` |
-| `-resetPassword` | 重置 Web 界面登录密码 | `-resetPassword newpass` |
-| `-u` | 升级 D-NET 到最新版本 | `-u` |
-| `-v` | 查看当前版本号 | `-v` |
+| `-noweb` | 不启动 Web 界面，适合纯命令行环境           | `-noweb` |
+| `-dns` | 自定义 DNS 服务器，用于解析云厂商 API 域名    | `-dns 8.8.8.8` |
+| `-skipVerify` | 跳过 HTTPS 证书验证                 | `-skipVerify` |
+| `-resetPassword` | 重置 Web 界面登录密码                 | `-resetPassword newpass` |
+| `-u` | 升级 D-NET 到最新版本                | `-u` |
+| `-v` | 查看当前版本号                       | `-v` |
 
 ---
 
