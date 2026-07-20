@@ -87,10 +87,12 @@ graph LR
 1. 访问 D-NET 管理界面，进入 **DCDN 配置** 页面；
 2. 填写以下信息：
    - **域名**：需要加速的完整域名（如 cdn.example.com）
-   - **CDN 服务商**：选择阿里云、百度智能云或腾讯云
+   - **CDN 服务商**：选择阿里云、百度智能云、腾讯云、Cloudflare、又拍云或自定义回调
    - **AccessKey ID / SecretId**：云厂商的访问密钥 ID
    - **AccessKey Secret / SecretKey**：云厂商的访问密钥
    - **类型**：根据云厂商选择对应的 CDN 类型（CDN/DCDN/ESA/EdgeOne/DRCDN）
+
+> 若选择 **自定义回调**，无需云厂商密钥，配置方式见下方 [自定义回调（Callback）](#自定义回调callback)。
 
 ### 源站配置
 1. **源站类型**：支持域名、静态 IP（IPv4/IPv6）、动态 IP（接口/网卡/命令获取）
@@ -110,3 +112,60 @@ graph LR
    - **记录值**：D-NET 显示的 CNAME 值
    - **TTL**：建议设置为 600 秒
 3. 等待 DNS 解析生效（通常需要 10 分钟到 1 小时）。
+
+---
+
+## 自定义回调（Callback）
+
+当内置的 CDN 服务商无法满足需求时（如自建 CDN、负载均衡、内部调度接口），可选择 **自定义回调**：源站 IP 发生变化（或计数器归零触发强制同步）时，D-NET 会把当前源站列表推送到你配置的 URL。
+
+> **与云厂商模式的区别：** 自定义回调不会调用云商 API，也不产生 CNAME，因此无需执行上方的 [DNS 解析配置](#dns-解析配置) 步骤；如何使用推送到的源站数据完全由你的接口决定。
+
+### 配置字段
+
+| 字段 | 说明 |
+|------|------|
+| CDN 服务商 | 选择 **自定义回调** |
+| 回调 URL | 请求地址（必填），支持变量替换 |
+| 请求内容 RequestBody | 请求体（可选），支持变量替换 |
+| 源站配置 | 与其他服务商一致，支持域名 / 静态 IP / 动态 IP（接口/网卡/命令） |
+
+- **RequestBody 为空** → 发送 **GET** 请求（变量通常放在 URL 中）
+- **RequestBody 不为空** → 发送 **POST** 请求；若内容为合法 JSON，`Content-Type` 自动设为 `application/json`，否则为 `application/x-www-form-urlencoded`
+
+请求返回 **2xx** 状态码视为成功，其余视为失败（失败连续 3 次触发 Webhook 通知）。
+
+### 支持的变量
+
+| 变量 | 说明 | 示例值 |
+|------|------|--------|
+| `#{domain}` | 加速域名 | `cdn.example.com` |
+| `#{ips}` | 逗号分隔的源站地址 | `1.2.3.4,5.6.7.8` |
+| `#{sources}` | 源站 JSON 数组（含完整元数据） | 见下方 |
+
+`#{sources}` 展开示例（动态源站会先解析出实际 IP 再填充 `addr`）：
+
+```json
+[
+  {"addr":"1.2.3.4","priority":"1","weight":"10","port":"80","https_port":"443","protocol":"http"},
+  {"addr":"5.6.7.8","priority":"2","weight":"20","port":"80","https_port":"443","protocol":"https"}
+]
+```
+
+### 配置示例
+
+**GET（变量放 URL）：**
+```
+https://lb.lan/api/origins?domain=#{domain}&ips=#{ips}
+```
+RequestBody 留空。
+
+**POST（JSON Body）：**
+- URL：`https://api.example.com/cdn/sync`
+- RequestBody（`#{sources}` 会被替换为 JSON 数组，故此处不加引号）：
+  ```jsonc
+  {
+    "domain": "#{domain}",
+    "sources": #{sources}
+  }
+  ```

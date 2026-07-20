@@ -10,11 +10,19 @@ DDNS **通过实时监听本地 IP 地址变化，自动更新 DNS 解析记录*
 |--------|-----------|-----------|--------------|
 | 阿里云 DNS | `alidns` | AccessKey ID | AccessKey Secret |
 | 腾讯云 DNSPod | `tencent` | SecretId | SecretKey |
+| DNSPod | `dnspod` | Token ID | Token |
 | 华为云 DNS | `huawei` | AccessKey ID | Secret Access Key |
 | 百度智能云 DNS | `baiducloud` | AccessKey ID | Secret Access Key |
 | Cloudflare | `cloudflare` | API Token | 不需要 |
+| NameSilo | `namesilo` | 不需要 | API Key |
+| GoDaddy | `godaddy` | API Key | API Secret |
+| 自定义回调 | `callback` | 回调 URL | 请求内容 RequestBody（可选） |
 
 > **Cloudflare 获取 API Token：** 登录 Cloudflare → 右上角头像 → My Profile → API Tokens → Create Token，选择 **Edit zone DNS** 模板，范围选择对应域名即可。
+
+> **GoDaddy 获取 API 密钥：** 登录 [GoDaddy Developer](https://developer.godaddy.com/keys) 创建 Production 环境的 API Key / Secret。
+
+> **自定义回调（Callback）：** 不对接具体 DNS 服务商，而是在记录值变化时向你指定的 URL 发起 HTTP 请求，适合对接自建 DNS、路由器或内部接口，详见下方 [自定义回调（Callback）](#自定义回调callback)。
 
 ---
 
@@ -95,6 +103,57 @@ graph LR
 
 ---
 
+## 自定义回调（Callback）
+
+当内置的 DNS 服务商无法满足需求时（如自建 DNS、软路由、内部 API），可选择 **自定义回调**：记录值发生变化（或计数器归零触发强制同步）时，D-NET 会向你配置的 URL 发起一次 HTTP 请求。
+
+### 配置字段
+
+| 字段 | 说明 |
+|------|------|
+| 服务商 | 选择 **自定义回调** |
+| 回调 URL | 请求地址（必填），支持变量替换 |
+| 请求内容 RequestBody | 请求体（可选），支持变量替换 |
+
+- **RequestBody 为空** → 发送 **GET** 请求（变量通常放在 URL 中）
+- **RequestBody 不为空** → 发送 **POST** 请求；若内容为合法 JSON，`Content-Type` 自动设为 `application/json`，否则为 `application/x-www-form-urlencoded`
+
+请求返回 **2xx** 状态码视为成功，其余视为失败（失败连续 3 次触发 Webhook 通知）。
+
+### 支持的变量
+
+| 变量 | 说明 | 示例值 |
+|------|------|--------|
+| `#{ip}` | 本次记录的新值（IP / CNAME / TXT 内容） | `1.2.3.4` |
+| `#{value}` | 同 `#{ip}` 的别名 | `1.2.3.4` |
+| `#{domain}` | 完整域名 | `ddns.example.com` |
+| `#{recordType}` | 记录类型 | `A`、`AAAA`、`CNAME`、`TXT` |
+| `#{ttl}` | 配置的 TTL 值 | `600` |
+
+> **说明：** 每条记录各自独立触发一次回调；`#{ip}` 对动态类型会先解析出实际 IP 再填充。
+
+### 配置示例
+
+**GET（变量放 URL）：**
+```
+https://router.lan/api/ddns?domain=#{domain}&type=#{recordType}&ip=#{ip}
+```
+RequestBody 留空。
+
+**POST（JSON Body）：**
+- URL：`https://api.example.com/dns/update`
+- RequestBody：
+  ```json
+  {
+    "domain": "#{domain}",
+    "type": "#{recordType}",
+    "value": "#{ip}",
+    "ttl": "#{ttl}"
+  }
+  ```
+
+---
+
 ## TTL 说明
 
 TTL 支持多种格式：
@@ -114,3 +173,4 @@ TTL 支持多种格式：
 | 华为云 | 300 秒 | — | 低于 300 秒将自动调整 |
 | 百度智能云 | 60 秒 | — | 最大 86400 秒 |
 | Cloudflare | 60 秒 | — | 填 `1` 表示 Auto TTL |
+| GoDaddy | 600 秒 | 600 秒 | 低于 600 秒将自动调整 |
