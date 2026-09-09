@@ -14,13 +14,17 @@ sudo ./dnet -s install
 .\dnet.exe -s install
 ```
 
-安装后 D-NET 会作为系统服务在后台运行，开机自动启动。浏览器访问 `http://localhost:9877` 进行配置。
+安装后 D-NET 会作为系统服务在后台运行，开机自动启动。浏览器访问 `http://localhost:9877` 进行配置；从其他设备访问时，将 `localhost` 换为部署设备的局域网地址。默认监听 `:9877`，可用 `-l 127.0.0.1:9877` 限制为本机访问。
+
+首次使用没有默认账号密码，在启动后 **30 分钟内**按登录页提示设置用户名和密码；超时需重启。首次设置被识别为本地地址访问时，会默认开启「禁止公网访问」，可在系统设置中调整。连续登录失败 5 次会锁定登录 30 分钟。
+
+Web 界面先启动，随后检查 DNS 解析能力，最长等待 60 秒；超时后仍继续启动同步任务。首次同步不必再额外等待一个 `-f` 周期。
 
 **安装时指定参数：**
 
 ```bash
-# 自定义同步间隔为 2 分钟，使用自定义配置路径
-sudo ./dnet -s install -f 120 -c /opt/dnet/config.yaml
+# 使用固定的配置路径；目录需事先存在且运行用户可写
+sudo ./dnet -s install -c /opt/dnet/config.yaml
 
 # 自定义监听端口
 sudo ./dnet -s install -l :8080
@@ -50,7 +54,7 @@ docker run -d --name dnet \
   cxbdasheng/dnet:latest
 ```
 
-> **注意：** Host 网络模式仅 Linux 支持，可读取宿主机网卡的 IPv6 地址。端口映射模式下网卡获取 IPv6 不可用，请改用 URL 获取。
+> **注意：** Linux 使用 host 网络可读取宿主机网卡。bridge 模式读取的是容器网卡，URL 获取 IPv6 也要求容器具备 IPv6 出网能力。若使用 DPF，bridge 模式还需映射转发端口，详见 [DPF Docker 部署](DPF-使用指南#docker-部署)。
 
 **传入启动参数：**
 
@@ -67,6 +71,8 @@ docker run -d --name dnet \
 
 ### 方式三：从源码构建
 
+当前源码要求 Go 1.26.0 或更高版本。先获取项目源码并进入项目目录；`make build` 需要 Make，跨平台构建命令需要另行安装 GoReleaser。
+
 ```bash
 make build                              # 构建当前平台
 goreleaser build --snapshot --clean     # 构建所有平台
@@ -81,9 +87,23 @@ go run main.go                          # 直接运行（不安装服务）
 |------|--------------|----------------|
 | 安装服务 | `sudo ./dnet -s install` | `.\dnet.exe -s install` |
 | 卸载服务 | `sudo ./dnet -s uninstall` | `.\dnet.exe -s uninstall` |
-| 启动服务 | `sudo ./dnet -s start` | `.\dnet.exe -s start` |
-| 停止服务 | `sudo ./dnet -s stop` | `.\dnet.exe -s stop` |
 | 重启服务 | `sudo ./dnet -s restart` | `.\dnet.exe -s restart` |
+
+`-s` 当前仅实现 `install`、`uninstall`、`restart`；不要使用 `-s start`、`-s stop` 或 `-s status`。单独启停或查询状态请用系统服务管理器：
+
+```bash
+# Linux / systemd
+sudo systemctl start dnet
+sudo systemctl stop dnet
+systemctl status dnet
+
+# Windows（管理员）
+sc.exe start dnet
+sc.exe stop dnet
+sc.exe query dnet
+```
+
+macOS 使用 launchd 管理安装的服务，重启可继续使用 `sudo ./dnet -s restart`。
 
 **Docker 常用命令：**
 
@@ -107,16 +127,62 @@ docker stop dnet && docker rm dnet
 | `-l` | Web 界面监听地址，默认 `:9877`         | `-l :8080` |
 | `-f` | IP 检测与同步间隔（秒），默认 `300`        | `-f 120` |
 | `-c` | 自定义配置文件路径                     | `-c /opt/dnet/config.yaml` |
-| `-dcdnCacheTimes` | IP 不变时每隔 N 次强制同步一次 CDN，默认 `5` | `-dcdnCacheTimes 10` |
-| `-ddnsCacheTimes` | IP 不变时每隔 N 次强制同步一次 DNS，默认 `5` | `-ddnsCacheTimes 10` |
+| `-dcdnCacheTimes` | 动态源站强制同步计数，默认 `5` | `-dcdnCacheTimes 10` |
+| `-ddnsCacheTimes` | 动态记录强制同步计数，默认 `5`（具体轮次见同步频率设置） | `-ddnsCacheTimes 10` |
 | `-noweb` | 不启动 Web 界面，适合纯命令行环境           | `-noweb` |
 | `-dns` | 自定义 DNS 服务器，用于解析云厂商 API 域名    | `-dns 8.8.8.8` |
-| `-skipVerify` | 跳过 HTTPS 证书验证                 | `-skipVerify` |
+| `-skipVerify` | 业务 HTTPS 请求跳过证书验证（默认关闭；自动更新不受影响）                 | `-skipVerify` |
 | `-resetPassword` | 重置 Web 界面登录密码                 | `-resetPassword newpass` |
 | `-u` | 升级 D-NET 到最新版本                | `-u` |
 | `-v` | 查看当前版本号                       | `-v` |
 
 ---
+
+显式传入 `-f`、`-dcdnCacheTimes`、`-ddnsCacheTimes` 会锁定该运行进程的对应设置。当前 `-s install` 生成的服务启动参数**不保留这三个参数**，因此安装服务后请在 Web「系统设置」中保存同步参数；直接运行与 Docker 可以通过启动参数锁定。细节见 [同步频率设置](同步频率设置)。
+
+`-skipVerify` 影响云厂商 API、Webhook 和公网 IP 探测等业务请求；自动更新始终严格校验证书。仅在明确需要的受控环境临时启用。
+
+## 配置文件与备份恢复
+
+默认配置路径为运行用户主目录下的 `.dnet_config.yaml`：
+
+| 部署方式 | 默认位置 |
+| --- | --- |
+| Linux / macOS | `~/.dnet_config.yaml`，由实际运行用户决定；root 通常为 `/root/.dnet_config.yaml`（Linux）或 `/var/root/.dnet_config.yaml`（macOS） |
+| Windows | 运行账号用户目录下的 `.dnet_config.yaml`；服务账号可能与当前登录账号不同 |
+| Docker，挂载 `/opt/dnet:/root` | 容器 `/root/.dnet_config.yaml`，宿主机 `/opt/dnet/.dnet_config.yaml` |
+| 显式指定 `-c` | 使用该参数指定的文件 |
+
+系统服务建议安装时用 `-c` 指定绝对路径，避免账号或工作目录变化造成误读。
+
+1. 升级或迁移前停止 D-NET，备份实际配置文件，并记录启动参数、挂载目录和端口映射。配置含云厂商密钥和 Webhook 凭据，备份应限制读取权限。
+2. 在目标设备放置配置，确保运行用户可读写，使用相同的 `-c` 或 Docker 挂载启动。
+3. 恢复后检查网卡名称、IP 获取命令、DPF 监听地址与目标地址，这些可能随设备变化；再验证同步日志和实际访问。
+
+重置密码时指定同一份配置，新密码至少 6 字节：
+
+```bash
+# 自定义配置路径示例
+sudo ./dnet -c /opt/dnet/config.yaml -resetPassword '替换为你的新密码'
+sudo ./dnet -s restart
+
+# 默认 Docker 挂载配置
+docker exec dnet /app/dnet -resetPassword '替换为你的新密码'
+docker restart dnet
+```
+
+## 反向代理与访问限制
+
+默认使用 TCP 连接来源判断客户端 IP，不信任客户端自带的 `X-Forwarded-For` / `X-Real-IP`。反向代理部署时，在 **D-NET 进程的环境变量**中设置 `DNET_TRUSTED_PROXIES`，多个代理 IP 或 CIDR 用逗号分隔。
+
+```bash
+# 代理与 D-NET 在同一宿主机的前台运行示例
+DNET_TRUSTED_PROXIES=127.0.0.1,::1 ./dnet -l 127.0.0.1:9877
+```
+
+系统服务需将环境变量配置到服务管理器，Docker 则通过 `-e DNET_TRUSTED_PROXIES=实际代理地址` 传入后重建容器。仅填写实际代理地址。代理应覆盖 `X-Real-IP`，或在 `X-Forwarded-For` 末尾追加真实连接来源；程序从右向左检查转发链，取第一个不受信任的地址作为客户端 IP。
+
+开启「禁止公网访问」时，被识别为公网的客户端会被拒绝；可信代理缺少有效客户端信息也无法通过检查。该设置控制管理界面，DPF 的访问来源由其规则白名单单独控制。
 
 ## 升级
 
@@ -126,12 +192,14 @@ docker stop dnet && docker rm dnet
 sudo ./dnet -u
 ```
 
+命令会下载发布包并验证 `checksums.txt` 中的校验和，成功后仍需重启运行中的程序或服务才能使用新版本。系统服务可执行 `sudo ./dnet -s restart`，再通过 `./dnet -v` 和 Web 界面核对版本；前台运行需停止旧进程后重新启动。
+
 **Docker 方式：**
 
 ```bash
 docker pull cxbdasheng/dnet:latest
 docker stop dnet && docker rm dnet
-# 重新执行 docker run 命令
+# 重新执行原 docker run 命令，保留挂载、端口映射、环境变量和启动参数
 ```
 
 ---

@@ -1,6 +1,6 @@
 D-NET DCDN（Dynamic CDN）是一个自动化 CDN 源站管理模块，专为动态 IP 环境设计。
 
-DCDN（Dynamic CDN）**通过实时监听本地 IP 地址变化，自动更新 CDN 回源配置**，确保 CDN 节点始终指向最新 IP 地址。
+DCDN（Dynamic CDN）**通过定期检测 IP 地址变化，自动更新 CDN 回源配置**，确保 CDN 节点始终指向最新 IP 地址。
 
 同时利用 CDN 边缘节点的双栈能力，**让原本仅支持单一协议的源站实现 IPv4/IPv6 双协议访问**，特别适合 **家庭宽带等动态 IPv6/IPv4 环境下对外提供服务**。
 
@@ -94,6 +94,8 @@ graph LR
 
 > 若选择 **自定义回调**，无需云厂商密钥，配置方式见下方 [自定义回调（Callback）](#自定义回调callback)。
 
+Cloudflare 和又拍云将 API Token 填入 AccessKey，AccessSecret 留空；其他厂商按所选产品填写密钥。
+
 ### 源站配置
 1. **源站类型**：支持域名、静态 IP（IPv4/IPv6）、动态 IP（接口/网卡/命令获取）
 2. **源站值**：根据源站类型填写对应的值
@@ -101,6 +103,8 @@ graph LR
 4. **权重**：1-100 之间的数字，用于负载均衡
 5. **协议**：HTTP、HTTPS 或协议跟随（AUTO）
 6. **端口**：HTTP 端口和 HTTPS 端口（部分云厂商和类型有限制）
+
+填写完成后开启 DCDN 全局开关并提交，在日志中确认同步结果。
 
 ### DNS 解析配置
 配置保存成功后，D-NET 会自动获取 CDN 的 `CNAME` 记录值，请将此 CNAME 记录添加到您的 DNS 解析中：
@@ -133,7 +137,9 @@ graph LR
 - **RequestBody 为空** → 发送 **GET** 请求（变量通常放在 URL 中）
 - **RequestBody 不为空** → 发送 **POST** 请求；若内容为合法 JSON，`Content-Type` 自动设为 `application/json`，否则为 `application/x-www-form-urlencoded`
 
-请求返回 **2xx** 状态码视为成功，其余视为失败（失败连续 3 次触发 Webhook 通知）。
+请求返回 **2xx** 状态码视为成功，其余视为失败（启用 Webhook 后按模块的失败计数规则通知，见 [触发时机](WebHook-配置指南#触发时机)）。
+
+回调是执行自定义同步的接口，Webhook 是同步结果通知，两者分别配置。回调端应允许重复提交同一值；返回 2xx 仅表示 HTTP 请求成功，D-NET 不解析业务错误码。模板采用直接文本替换，含引号、换行等特殊字符时需自行保证最终请求有效。
 
 ### 支持的变量
 

@@ -5,15 +5,19 @@
 #### 1. 忘记 Web 界面密码怎么办？
 
 ```bash
-# 二进制方式
-./dnet -resetPassword 新密码
+# 二进制方式：默认配置；自定义路径时追加 -c /实际/配置路径
+./dnet -resetPassword '替换为你的新密码'
 
 # Docker 方式
-docker exec dnet ./dnet -resetPassword 新密码 && docker restart dnet
+docker exec dnet /app/dnet -resetPassword '替换为你的新密码' && docker restart dnet
 ```
 
+自定义配置或服务运行账号与当前账号不同时，必须指定实际配置路径。重置后重启原服务并重新登录；完整步骤见 [配置文件与备份恢复](D‐NET-使用指南#配置文件与备份恢复)。
+
+自定义配置或服务运行账号与当前账号不同时，必须指定实际配置路径。重置后重启原服务并重新登录；完整步骤见 [配置文件与备份恢复](D‐NET-使用指南#配置文件与备份恢复)。
+
 #### 2. Web 界面无法访问怎么办？
-- 确认服务是否正常运行：`sudo ./dnet -s status`
+- 确认服务是否正常运行：Linux/systemd 使用 `systemctl status dnet`，Windows 使用 `sc.exe query dnet`，Docker 使用 `docker ps -a --filter name=dnet`；其他系统使用对应服务管理器。`dnet -s status` 未实现。
 - 确认访问地址和端口是否正确，默认为 `http://localhost:9877`
 - 检查防火墙是否放行了对应端口
 - 查看日志排查报错原因
@@ -34,7 +38,7 @@ docker logs -f dnet
 
 #### 4. 配置文件在哪里？
 
-配置文件默认保存在程序运行目录下的 `config.yaml`，Docker 部署时位于挂载目录（如 `/opt/dnet/config.yaml`）。可通过 `-c` 参数自定义路径。
+默认文件为**运行用户主目录**下的 `.dnet_config.yaml`，并非程序目录下的 `config.yaml`。Linux root 通常为 `/root/.dnet_config.yaml`；Docker 挂载 `/opt/dnet:/root` 时对应宿主机 `/opt/dnet/.dnet_config.yaml`。`-c` 可指定其他路径；重置密码、迁移和备份时必须使用同一份配置。详见 [配置文件与备份恢复](D‐NET-使用指南#配置文件与备份恢复)。
 
 #### 5. 同步间隔设置多少合适？
 
@@ -99,7 +103,7 @@ docker logs -f dnet
 
 #### 3. 获取不到 IPv6 地址？
 - 确认系统网卡已分配公网 IPv6（使用 `ip -6 addr` 或 `ifconfig` 查看）
-- Docker 部署时必须使用 **Host 网络模式**（仅 Linux），端口映射模式无法读取宿主机网卡
+- Linux 下读取宿主机网卡可使用 **Host 网络模式**；bridge 模式只能读取容器网卡。URL 获取需要容器本身具备 IPv6 出网能力，获取的地址也必须能用于目标服务回源
 - 如果网卡有多个 IPv6 地址，使用正则表达式筛选目标地址，参考 [DDNS 使用指南 - IP 来源类型](DDNS-使用指南#ip-来源类型)
 
 #### 4. 获取不到公网 IPv4 地址？
@@ -110,11 +114,13 @@ docker logs -f dnet
 - 这是预期行为。CNAME 与 A/AAAA/TXT 记录在同一子域名下互斥，添加 CNAME 时 D-NET 会自动删除冲突记录，反之亦然。详见 [DDNS 使用指南](DDNS-使用指南#添加-dns-记录)。
 
 #### 6. 记录更新频率太高，想减少 API 调用？
-- D-NET 内置 IP 变化检测，只有 IP 发生变化才会调用 DNS API
+- 动态记录在 IP 未变时会跳过部分更新，但仍有周期强制比对；静态记录和各服务商查询行为不同，不能据此保证每轮完全没有 API 请求
 - 可适当增大同步间隔 `-f`（如 `300` 秒）
 - 增大 `-ddnsCacheTimes` 减少强制同步频率
 
 
-## DPF 能代替内网穿透吗？
+### DPF
+
+#### DPF 能代替内网穿透吗？
 
 DPF 是 TCP 端口转发，需要客户端能访问入口、D-NET 能访问目标。它不提供 UDP、NAT 打洞或中转服务器；具体网络条件、Docker 端口映射和排障步骤见 [DPF 使用指南](DPF-使用指南)。
