@@ -113,3 +113,8 @@ docker logs -f dnet
 - D-NET 内置 IP 变化检测，只有 IP 发生变化才会调用 DNS API
 - 可适当增大同步间隔 `-f`（如 `300` 秒）
 - 增大 `-ddnsCacheTimes` 减少强制同步频率
+
+
+## DPF 能代替内网穿透吗？
+
+DPF 是 TCP 端口转发，需要客户端能访问入口、D-NET 能访问目标。它不提供 UDP、NAT 打洞或中转服务器；具体网络条件、Docker 端口映射和排障步骤见 [DPF 使用指南](DPF-使用指南)。
