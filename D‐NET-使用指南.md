@@ -54,7 +54,7 @@ docker run -d --name dnet \
   cxbdasheng/dnet:latest
 ```
 
-> **注意：** Linux 使用 host 网络可读取宿主机网卡。bridge 模式读取的是容器网卡，URL 获取 IPv6 也要求容器具备 IPv6 出网能力。若使用 DPF，bridge 模式还需映射转发端口，详见 [DPF Docker 部署](DPF-使用指南#docker-部署)。
+> **注意：** Linux 使用 host 网络可读取宿主机网卡。bridge 模式读取的是容器网卡，URL 获取 IPv6 也要求容器具备 IPv6 出网能力。若使用 DPF，bridge 模式还需按协议映射转发端口，例如 `-p 8443:8443/tcp` 或 `-p 5353:5353/udp`；同一端口同时提供 TCP / UDP 时需分别映射，详见 [DPF Docker 部署](DPF-使用指南#docker-部署)。
 
 **传入启动参数：**
 
