@@ -24,7 +24,7 @@ graph LR
 |------|------|------|
 | 启用 Webhook | 是否开启通知功能 | 勾选 |
 | URL | 渠道提供的 Webhook 地址（支持变量） | `https://oapi.dingtalk.com/robot/send?access_token=xxx` |
-| Headers | 额外请求头，**每行一对** `Key: Value` | `Content-Type: application/json` |
+| Headers | 额外请求头，**每行一对** `Key: Value` | `Authorization: Bearer your-token` |
 | RequestBody | 请求体模板，支持变量替换 | 见下方[通知渠道示例](#通知渠道示例) |
 
 请求方式由 RequestBody 决定：
@@ -39,7 +39,7 @@ graph LR
 
 ## 触发时机
 
-开启全局 Webhook 后，由 DCDN / DDNS 的同步结果决定是否发送，DPF 不发送这类同步通知。
+开启全局 Webhook 后，由 DCDN / DDNS 的同步结果决定是否发送，DPF / DWS 运行故障及 DSSL 申请、续期和到期状态不发送这类同步通知，请查看对应模块状态和日志。
 
 | 情况 | 行为 |
 | --- | --- |

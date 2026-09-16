@@ -42,14 +42,13 @@ DWS（D-NET Web Service）按域名提供反向代理、URL 跳转、HTTP 重定
 
 目标可以带路径，例如 `http://127.0.0.1:3000/app`，访问 `/photo?a=1` 会转发到 `/app/photo?a=1`。目标地址不填写查询参数、片段或内嵌账号密码。
 
-默认使用目标地址作为上游 Host；目标应用需要原始访问域名时，开启「保留 Host」。D-NET 会设置 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto` 和 `X-Real-IP`。来源 IP 为直接连接 D-NET 的客户端地址，不信任客户端自行传入的转发头。
+默认使用目标地址作为上游 Host；目标应用需要原始访问域名时，开启「保留 Host」。D-NET 会设置 `X-Forwarded-For`、`X-Forwarded-Host`、`X-Forwarded-Proto` 和 `X-Real-IP`。来源 IP 为直接连接 D-NET 的客户端地址，不信任客户端自行传入的转发头。`DNET_TRUSTED_PROXIES` 仅用于管理后台，不改变 DWS 的这一行为。
 
 WebSocket 自动透传。「响应头超时」控制等待目标响应头的时间，不限制已建立的 WebSocket 时长。
 
 ## HTTPS
 
 开启 HTTPS 后可选择「强制 HTTPS」，默认关闭。开启时，同一端口会识别 HTTP 和 TLS，并仅将匹配当前配置域名的 HTTP 请求以 307 跳转到 HTTPS，保留请求中的显式端口、路径和查询参数。未知域名返回 404；未开启强制跳转的 HTTPS 配置对明文 HTTP 返回 400，不提供明文服务。开关可直接提交热更新，不需要额外 HTTP 端口。首次明文请求中已发送的数据无法由跳转补充保护。
-
 
 开启 HTTPS 后，从下拉框选择 [DSSL 模块](DSSL-使用指南) 已管理的证书。没有证书时，点击“前往 DSSL 添加证书”，完成后刷新证书列表。DWS 不再提供新增证书或填写文件路径入口；旧版路径配置仍可继续使用，可在 DSSL 导入后替换。
 

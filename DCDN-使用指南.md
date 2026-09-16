@@ -96,6 +96,12 @@ graph LR
 
 Cloudflare 和又拍云将 API Token 填入 AccessKey，AccessSecret 留空；其他厂商按所选产品填写密钥。
 
+### 又拍云 Token 获取
+
+又拍云使用 API Token，填入 AccessKey，AccessSecret 留空。界面提供「获取 Token」弹窗，可填写又拍云用户名和密码申请 Token，再复制到配置中并提交；获取 Token 本身不会保存 DCDN 配置。
+
+内置获取接口申请的权限范围为 `global`，不是仅限单个域名。通过可信的管理入口使用该功能，并妥善保管返回的 Token；已有可用 Token 时可直接填写。认证失败时检查 Token 是否有效及是否具备目标服务权限。
+
 ### 源站配置
 1. **源站类型**：支持域名、静态 IP（IPv4/IPv6）、动态 IP（接口/网卡/命令获取）
 2. **源站值**：根据源站类型填写对应的值
