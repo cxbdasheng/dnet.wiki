@@ -37,6 +37,9 @@ DSSL 是独立模块，统一保存证书配置、显示覆盖域名和有效期
 | Cloudflare DNS | 无需开放入站验证端口 | 支持 | API Token |
 | 阿里云 DNS | 无需开放入站验证端口 | 支持 | AccessKey ID / Secret |
 | 腾讯云 DNSPod DNS | 无需开放入站验证端口 | 支持 | 腾讯云 SecretId / SecretKey |
+| DNSPod（传统 API） | 无需开放入站验证端口 | 支持 | Token ID / Token |
+| NameSilo | 无需开放入站验证端口 | 支持 | API Key |
+| Porkbun | 无需开放入站验证端口 | 支持 | API Key / Secret API Key |
 
 以上是 DSSL 当前支持范围；验证协议的端口与通配符要求可参考 [Let's Encrypt 官方说明](https://letsencrypt.org/docs/challenge-types/)。DNS 验证仍需 D-NET 能访问证书机构和 DNS API，且验证 TXT 能被公网 DNS 查询。
 
@@ -49,7 +52,15 @@ DSSL 是独立模块，统一保存证书配置、显示覆盖域名和有效期
 - 阿里云 DNS：填写 AccessKey ID、AccessKey Secret ，主域名默认从申请域名自动确定，需要该区域的 AddDomainRecord、DeleteDomainRecord 权限。
 - 腾讯云 DNSPod DNS：填写腾讯云 SecretId、SecretKey ，主域名默认从申请域名自动确定，需要 CreateRecord、DeleteRecord 权限；不使用旧版 DNSPod Token。
 
-阿里云和腾讯云 DNS 验证均支持通配符，页面不再要求填写主域名，保存后按每个申请域名分别推导，支持 example.com.cn 等多段公共后缀。目前采用公共后缀规则推导，尚不自动查询单独托管的子域区域。验证仅创建临时 TXT 并按返回的记录 ID 清理，不覆盖已有记录。切换厂商需重新填写密钥。
+每张证书使用一种验证方式和一组凭据。选择实际托管域名解析的服务商，在 DSSL 单独填写凭据。多个域名由不同服务商托管时，可按服务商分别申请证书。
+
+- **DNSPod（传统 API）**：持有 DNSPod Token 的用户选择此项，将 Token ID 和 Token 分别填入两个字段。持有腾讯云 SecretId 和 SecretKey 的用户选择「腾讯云 DNSPod DNS」。
+- **NameSilo**：在 API Key 字段填写密钥，确认密钥能在目标域名创建和删除 TXT 记录。
+- **Porkbun**：先在 Porkbun 为目标域名开启 API 访问，再分别填写 API Key 和 Secret API Key。
+
+阿里云、腾讯云、DNSPod 传统 API、NameSilo 和 Porkbun 均按公共后缀推导托管区域。例如，申请 `*.nas.example.com.cn` 时，会在 `example.com.cn` 区域创建 `_acme-challenge.nas`。若 `nas.example.com.cn` 已委派给独立的 DNS 区域，这五种方式无法自动发现该区域。
+
+申请与续期时，DSSL 临时创建 TXT 记录，验证结束后按服务商返回的记录 ID 尝试清理。已有同名 TXT 可以保留。编辑同一服务商的配置时，密钥留空可沿用已保存的值；切换服务商时需填写对应凭据。
 
 ## 自动续期与热加载
 
@@ -96,7 +107,7 @@ DSSL 是独立模块，统一保存证书配置、显示覆盖域名和有效期
 | --- | --- |
 | 已保存但一直未签发 | 保存与申请是两个操作；点击申请，或开启自动申请及续期并等待调度 |
 | HTTP / TLS-ALPN 验证失败 | 检查公网指定端口、DNS 指向、映射链路及监听冲突；TLS-ALPN 必须透传 TLS，不能被普通 HTTPS 代理终止 |
-| DNS 验证失败 | 检查区域权限、密钥类型、TXT 传播和实际 DNS 托管位置；阿里云 / 腾讯云的子域单独托管区域暂不自动查询 |
+| DNS 验证失败 | 检查区域权限、密钥类型、TXT 传播和实际 DNS 托管位置；若子域已单独委派，核对验证记录写入的区域是否为该子域的权威区域 |
 | ZeroSSL 要求 EAB | EAB Key ID / HMAC Key 不是 API Access Key；关闭 EAB 仅能尝试复用已有注册账户 |
 | 签发成功但 DWS 加载失败 | 检查证书是否覆盖全部引用域名、同入口证书是否一致；修复 DWS 配置后重新提交 |
 | 证书显示有效但浏览器不信任 | 检查是否使用测试 CA、自签名证书、缺失中间证书，或访问域名与证书不匹配 |

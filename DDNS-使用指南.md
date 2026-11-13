@@ -15,8 +15,11 @@ DDNS **通过定期检测 IP 地址变化，自动更新 DNS 解析记录**，�
 | 百度智能云 DNS | `baiducloud` | AccessKey ID | Secret Access Key |
 | Cloudflare | `cloudflare` | API Token | 不需要 |
 | NameSilo | `namesilo` | 不需要 | API Key |
+| Porkbun | `porkbun` | API Key | Secret API Key |
 | GoDaddy | `godaddy` | API Key | API Secret |
 | 自定义回调 | `callback` | 回调 URL | 请求内容 RequestBody（可选） |
+
+申请通配符证书时，请在 DSSL 配置 DNS 验证。各服务商所需凭据见 [DSSL 使用指南](DSSL-使用指南#acme-自动申请)。
 
 > **Cloudflare 获取 API Token：** 登录 Cloudflare → 右上角头像 → My Profile → API Tokens → Create Token，选择 **Edit zone DNS** 模板，范围选择对应域名即可。
 

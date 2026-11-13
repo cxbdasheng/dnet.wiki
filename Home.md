@@ -82,7 +82,7 @@ D-NET 适用于动态公网 IP、局域网服务及固定 IP 环境。DDNS / DCD
 - ✅ 上传 PEM 证书链和私钥，或引用本地证书文件
 - ✅ 支持 Let's Encrypt / ZeroSSL ACME 自动申请
 - ✅ HTTP、TLS-ALPN 和 DNS 验证方式
-- ✅ Cloudflare、阿里云、腾讯云 DNSPod DNS 验证，支持通配符证书
+- ✅ Cloudflare、阿里云、腾讯云 DNSPod、DNSPod（传统 API）、NameSilo 和 Porkbun DNS 验证，支持通配符证书
 - ✅ 自动续期，展示覆盖域名、有效期及申请状态
 - ✅ 与 DWS 集成，证书更新后热加载
 
